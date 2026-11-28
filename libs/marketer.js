@@ -10,7 +10,8 @@ export default function (values, writeFunc, printFunc, data){
             amount: values.amount,
             profit: values.profit,
             margin: values.margin,
-            cost: values.cost
+            cost: values.cost,
+            sort: values.sort
         }
 
         writeFunc("user.json", tosave);
@@ -131,6 +132,7 @@ export default function (values, writeFunc, printFunc, data){
     --bestsell <string>    //most expensive sell location, can use with --filter
     --minmax //get best profits for all commodities
     --shop <string> //list shop prices
+    --sort <mrg|prf|cst> //set sort by margin, cost or profit, default margin
     --save // saves --amount, --margin, --cost, --profit values as defaults
     -n, --nocfg //skip saved settings
     -h, --help    //this message
@@ -331,7 +333,16 @@ export default function (values, writeFunc, printFunc, data){
             }
         });
 
-        offers = offers.toSorted((a,b)=>a.margin-b.margin);
+        if(!values.sort || values.sort==="mrg")
+        {
+            offers = offers.toSorted((a,b)=>a.margin-b.margin);
+        }
+        else if(values.sort==="prf"){
+            offers = offers.toSorted((a,b)=>a.profit-b.profit);
+        }
+        else if(values.sort==="cst"){
+            offers = offers.toSorted((a,b)=>a.cost-b.cost);
+        }
 
         const totalOffers = offers.length;
 
@@ -382,10 +393,11 @@ export default function (values, writeFunc, printFunc, data){
         printFunc("MRG\t[TCST + TPROF]\t\t[NAME @ PROFIT]\t\tBUY -> SELL\t\tSTK SRC -> DEST \t\t DESTINATION [SIZES]");
         
         let fs = "";
-        if(values.amount) fs = `${fs}${values.amount}scu `;
-        if(values.margin) fs = `${fs}${values.margin}% `;
-        if(values.profit) fs = `${fs}MIN ${values.profit} PRF `;
-        if(values.cost) fs = `${fs}MAX ${values.cost} CST`;
+        if(values.amount) fs = `${fs}[${values.amount}scu] `;
+        if(values.margin) fs = `${fs}[${values.margin}%] `;
+        if(values.profit) fs = `${fs}[MIN ${values.profit} PRF] `;
+        if(values.cost) fs = `${fs}[MAX ${values.cost} CST] `;
+        if(values.sort) fs = `${fs}[sortby ${values.sort}] `;
         printFunc(`Showing ${filteredTotal}/${totalOffers}\t\t\tSettings: ${fs}`);
 
         return;
