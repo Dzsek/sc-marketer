@@ -25,6 +25,7 @@ const opts = {
     cost: {type: 'string', short: 'c'},
     profit: {type: 'string', short: 'p'},
     sort: {type: 'string'},
+    limit: {type: 'string', short: 'l'},
     clear: {type: 'boolean', default: false}
 }
 

@@ -11,7 +11,8 @@ export default function (values, writeFunc, printFunc, data){
             profit: values.profit,
             margin: values.margin,
             cost: values.cost,
-            sort: values.sort
+            sort: values.sort,
+            limit: values.limit
         }
 
         writeFunc("user.json", tosave);
@@ -132,8 +133,9 @@ export default function (values, writeFunc, printFunc, data){
     --bestsell <string>    //most expensive sell location, can use with --filter
     --minmax //get best profits for all commodities
     --shop <string> //list shop prices
-    --sort <mrg|prf|cst> //set sort by margin, cost or profit, default margin
-    --save // saves --amount, --margin, --cost, --profit values as defaults
+    --sort <mrg|prf|cst>  //set sort by margin, cost or profit, default margin
+    -l, --limit <number>  //limit offers to number of entries
+    --save // saves --amount, --margin, --cost, --profit, --sort and --limit values as defaults
     -n, --nocfg //skip saved settings
     -h, --help    //this message
         `);
@@ -381,6 +383,10 @@ export default function (values, writeFunc, printFunc, data){
             offers = offers.filter(x=>x.sourceStock>0 && x.destStock>0);
         }
 
+        if(values.limit){
+            offers = offers.slice(Math.max(0,offers.length-Number(values.limit)), offers.length);
+        }
+
         const filteredTotal = offers.length;
 
         const formatter = x => `${Math.round(x.margin*100)}%\t[${formatUEC(x.cost)} + ${formatUEC(x.totalProfit)}]\t\t[${x.name} @ ${x.profit}]\t\t${x.buyPrice} -> ${x.sellPrice}\t\t${x.sourceStock} -> ${x.destStock} \t\t ${x.destination} [${x.containers}]`;
@@ -398,6 +404,7 @@ export default function (values, writeFunc, printFunc, data){
         if(values.profit) fs = `${fs}[MIN ${values.profit} PRF] `;
         if(values.cost) fs = `${fs}[MAX ${values.cost} CST] `;
         if(values.sort) fs = `${fs}[sortby ${values.sort}] `;
+        if(values.limit) fs = `${fs}[LIMIT ${values.limit}] `;
         printFunc(`Showing ${filteredTotal}/${totalOffers}\t\t\tSettings: ${fs}`);
 
         return;

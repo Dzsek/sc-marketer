@@ -22,7 +22,8 @@ const opts = {
     margin: {type: 'string', short: 'm'},
     cost: {type: 'string', short: 'c'},
     profit: {type: 'string', short: 'p'},
-    sort: {type: 'string'}
+    sort: {type: 'string'},
+    limit: {type: 'string', short: 'l'}
 }
 
 const {values: pre_vals} = parseArgs({
@@ -39,7 +40,8 @@ const cfg_opts = {
     margin: {type: 'string', short: 'm', default: usercfg.margin},
     cost: {type: 'string', short: 'c', default: usercfg.cost},
     profit: {type: 'string', short: 'p', default: usercfg.profit},
-    sort: {type: 'string', default: usercfg.sort}
+    sort: {type: 'string', default: usercfg.sort},
+    limit: {type: 'string', short: 'l', default: usercfg.limit}
 }
 
 const {values} = parseArgs({
