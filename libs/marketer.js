@@ -409,4 +409,122 @@ export default function (values, writeFunc, printFunc, data){
 
         return;
     }
+
+    if(values.to && !values.from){
+        const market_array = Object.values(db.markets);
+        const dest = market_array.find(x=> srch(values.to, x.name) || srch(values.to, x.locator));
+        if(!dest){
+            printFunc("Source market does not exist");
+            return;
+        }
+
+        let offers = [];
+        for(const com of dest.buy){
+            const viable_markets = market_array.filter(x=>x.sell.some(y=>y.name===com.name));
+            for(const tgt of viable_markets){
+                const b = tgt.sell.find(x=>x.name===com.name && x.price < com.price);
+                if(b){
+                    offers.push({
+                        source: tgt.name,
+                        destination: dest.name,
+                        sLocator: tgt.locator,
+                        dLocator: dest.locator,
+                        name: com.name,
+                        buyPrice: b.price,
+                        sellPrice: com.price,
+                        sourceStock: b.amount,
+                        destStock: com.amount,
+                        maxcrate: com.maxcrate,
+                        containers: com.containers
+                    });
+                }
+            }
+        }
+
+        offers = offers.map(x=>{
+            const profit = x.sellPrice - x.buyPrice;
+
+            return {
+                ...x,
+                profit,
+                margin: profit/x.buyPrice,
+                cost: x.buyPrice,
+                totalProfit: profit
+            }
+        });
+
+        if(!values.sort || values.sort==="mrg")
+        {
+            offers = offers.toSorted((a,b)=>a.margin-b.margin);
+        }
+        else if(values.sort==="prf"){
+            offers = offers.toSorted((a,b)=>a.profit-b.profit);
+        }
+        else if(values.sort==="cst"){
+            offers = offers.toSorted((a,b)=>a.cost-b.cost);
+        }
+
+        const totalOffers = offers.length;
+
+        if(values.amount){
+            offers = offers.map(x=>({
+                ...x,
+                cost: x.buyPrice * Number(values.amount),
+                totalProfit: x.profit * Number(values.amount)
+            }));
+        }
+
+        if(values.margin){
+            const mx = Number(values.margin);
+            offers = offers.filter(x=>x.margin*100>=mx);
+        }
+
+        if(values.filter){
+            offers = offers.filter(x=>srch(values.filter, x.destination) || srch(values.filter, x.dLocator));
+        }
+
+        if(values.cost){
+            let cx = Number(values.cost.replaceAll('k', '000'))
+            offers = offers.filter(x=>x.cost <= cx);
+        }
+
+        if(values.profit){
+            let px = Number(values.profit.replaceAll('k', '000'))
+            offers = offers.filter(x=>x.totalProfit >= px);
+        }
+
+        if(values.commodity){
+            offers = offers.filter(x=>x.name.toLowerCase().indexOf(values.commodity.toLowerCase())>=0);
+        }
+
+        if(values.stock){
+            offers = offers.filter(x=>x.sourceStock>0 && x.destStock>0);
+        }
+
+        if(values.limit){
+            offers = offers.slice(Math.max(0,offers.length-Number(values.limit)), offers.length);
+        }
+
+        const filteredTotal = offers.length;
+
+        const formatter = x => `${Math.round(x.margin*100)}%\t[${formatUEC(x.cost)} + ${formatUEC(x.totalProfit)}]\t\t[${x.name} @ ${x.profit}]\t\t${x.buyPrice} -> ${x.sellPrice}\t\t${x.sourceStock} -> ${x.destStock} \t\t ${x.source} [${x.containers}]`;
+
+        printFunc(`${dest.name}\t\t\t[${dest.locator.replaceAll('|', ' > ')}]`);
+        printFunc("MRG\t[TCST + TPROF]\t\t[NAME @ PROFIT]\t\tBUY -> SELL\t\tSTK SRC -> DEST \t\t SOURCE [SIZES]");
+        printFunc("---\t--------------\t\t---------------\t\t-----------\t\t----------------\t\t------------");
+        offers.forEach(x=>printFunc(formatter(x)));
+        printFunc("---\t--------------\t\t---------------\t\t-----------\t\t----------------\t\t------------");
+        printFunc("MRG\t[TCST + TPROF]\t\t[NAME @ PROFIT]\t\tBUY -> SELL\t\tSTK SRC -> DEST \t\t SOURCE [SIZES]");
+        
+        let fs = "";
+        if(values.amount) fs = `${fs}[${values.amount}scu] `;
+        if(values.margin) fs = `${fs}[${values.margin}%] `;
+        if(values.profit) fs = `${fs}[MIN ${values.profit} PRF] `;
+        if(values.cost) fs = `${fs}[MAX ${values.cost} CST] `;
+        if(values.sort) fs = `${fs}[sortby ${values.sort}] `;
+        if(values.limit) fs = `${fs}[LIMIT ${values.limit}] `;
+        printFunc(`Showing ${filteredTotal}/${totalOffers}\t\t\tSettings: ${fs}`);
+
+        return;
+    }
 }
