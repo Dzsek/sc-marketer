@@ -480,7 +480,7 @@ export default function (values, writeFunc, printFunc, data){
         }
 
         if(values.filter){
-            offers = offers.filter(x=>srch(values.filter, x.destination) || srch(values.filter, x.dLocator));
+            offers = offers.filter(x=>srch(values.filter, x.source) || srch(values.filter, x.sLocator));
         }
 
         if(values.cost){
