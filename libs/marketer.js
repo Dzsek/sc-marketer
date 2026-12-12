@@ -395,7 +395,7 @@ export default function (values, writeFunc, printFunc, data){
             offers = offers.toSorted((a,b)=>a.margin-b.margin);
         }
         else if(values.sort==="prf"){
-            offers = offers.toSorted((a,b)=>a.profit-b.profit);
+            offers = offers.toSorted((a,b)=>a.totalProfit-b.totalProfit);
         }
         else if(values.sort==="cst"){
             offers = offers.toSorted((a,b)=>a.cost-b.cost);
