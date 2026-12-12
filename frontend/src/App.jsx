@@ -26,7 +26,8 @@ const opts = {
     profit: {type: 'string', short: 'p'},
     sort: {type: 'string'},
     limit: {type: 'string', short: 'l'},
-    clear: {type: 'boolean', default: false}
+    clear: {type: 'boolean', default: false},
+    afford: {type: 'string'}
 }
 
 const parseInput = (input)=>{

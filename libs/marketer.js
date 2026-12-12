@@ -135,6 +135,7 @@ export default function (values, writeFunc, printFunc, data){
     --shop <string> //list shop prices
     --sort <mrg|prf|cst>  //set sort by margin, cost or profit, default margin
     -l, --limit <number>  //limit offers to number of entries
+    --afford <number> //reduce costs and scu to just the amount you can afford
     --save // saves --amount, --margin, --cost, --profit, --sort and --limit values as defaults
     -n, --nocfg //skip saved settings
     -h, --help    //this message
@@ -389,7 +390,28 @@ export default function (values, writeFunc, printFunc, data){
 
         const filteredTotal = offers.length;
 
-        const formatter = x => `${Math.round(x.margin*100)}%\t[${formatUEC(x.cost)} + ${formatUEC(x.totalProfit)}]\t\t[${x.name} @ ${x.profit}]\t\t${x.buyPrice} -> ${x.sellPrice}\t\t${x.sourceStock} -> ${x.destStock} \t\t ${x.destination} [${x.containers}]`;
+        if(values.afford){
+            const ax = Number(values.afford.replaceAll('k', '000'))
+            offers = offers.map(x=>{
+                if(x.cost > ax){
+                    let newcost = x.cost;
+                    let newprofit = x.totalProfit;
+                    const scu = Math.floor(ax/x.buyPrice)
+                    newcost =  x.buyPrice * scu;
+                    newprofit = x.profit * scu;
+                    return {
+                        ...x,
+                        cost: newcost,
+                        totalProfit: newprofit,
+                        scu
+                    }
+                }
+
+                return x;
+            });
+        }
+
+        const formatter = x => `${Math.round(x.margin*100)}%\t[${formatUEC(x.cost)} + ${formatUEC(x.totalProfit)}${x.scu ? " "+x.scu+"scu" : ""}]\t\t[${x.name} @ ${x.profit}]\t\t${x.buyPrice} -> ${x.sellPrice}\t\t${x.sourceStock} -> ${x.destStock} \t\t ${x.destination} [${x.containers}]`;
 
         printFunc(`${source.name}\t\t\t[${source.locator.replaceAll('|', ' > ')}]`);
         printFunc("MRG\t[TCST + TPROF]\t\t[NAME @ PROFIT]\t\tBUY -> SELL\t\tSTK SRC -> DEST \t\t DESTINATION [SIZES]");
