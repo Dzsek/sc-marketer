@@ -335,17 +335,6 @@ export default function (values, writeFunc, printFunc, data){
             }
         });
 
-        if(!values.sort || values.sort==="mrg")
-        {
-            offers = offers.toSorted((a,b)=>a.margin-b.margin);
-        }
-        else if(values.sort==="prf"){
-            offers = offers.toSorted((a,b)=>a.profit-b.profit);
-        }
-        else if(values.sort==="cst"){
-            offers = offers.toSorted((a,b)=>a.cost-b.cost);
-        }
-
         const totalOffers = offers.length;
 
         if(values.amount){
@@ -354,37 +343,6 @@ export default function (values, writeFunc, printFunc, data){
                 cost: x.buyPrice * Number(values.amount),
                 totalProfit: x.profit * Number(values.amount)
             }));
-        }
-
-        if(values.margin){
-            const mx = Number(values.margin);
-            offers = offers.filter(x=>x.margin*100>=mx);
-        }
-
-        if(values.filter){
-            offers = offers.filter(x=>srch(values.filter, x.destination) || srch(values.filter, x.dLocator));
-        }
-
-        // if(values.cost){
-        //     let cx = Number(values.cost.replaceAll('k', '000'))
-        //     offers = offers.filter(x=>x.cost <= cx);
-        // }
-
-        if(values.profit){
-            let px = Number(values.profit.replaceAll('k', '000'))
-            offers = offers.filter(x=>x.totalProfit >= px);
-        }
-
-        if(values.commodity){
-            offers = offers.filter(x=>x.name.toLowerCase().indexOf(values.commodity.toLowerCase())>=0);
-        }
-
-        if(values.stock){
-            offers = offers.filter(x=>x.sourceStock>0 && x.destStock>0);
-        }
-
-        if(values.limit){
-            offers = offers.slice(Math.max(0,offers.length-Number(values.limit)), offers.length);
         }
 
         const filteredTotal = offers.length;
@@ -408,6 +366,43 @@ export default function (values, writeFunc, printFunc, data){
 
                 return x;
             });
+        }
+        
+        if(values.margin){
+            const mx = Number(values.margin);
+            offers = offers.filter(x=>x.margin*100>=mx);
+        }
+
+        if(values.filter){
+            offers = offers.filter(x=>srch(values.filter, x.destination) || srch(values.filter, x.dLocator));
+        }
+
+        if(values.profit){
+            let px = Number(values.profit.replaceAll('k', '000'))
+            offers = offers.filter(x=>x.totalProfit >= px);
+        }
+
+        if(values.commodity){
+            offers = offers.filter(x=>x.name.toLowerCase().indexOf(values.commodity.toLowerCase())>=0);
+        }
+
+        if(values.stock){
+            offers = offers.filter(x=>x.sourceStock>0 && x.destStock>0);
+        }
+
+        if(!values.sort || values.sort==="mrg")
+        {
+            offers = offers.toSorted((a,b)=>a.margin-b.margin);
+        }
+        else if(values.sort==="prf"){
+            offers = offers.toSorted((a,b)=>a.profit-b.profit);
+        }
+        else if(values.sort==="cst"){
+            offers = offers.toSorted((a,b)=>a.cost-b.cost);
+        }
+
+        if(values.limit){
+            offers = offers.slice(Math.max(0,offers.length-Number(values.limit)), offers.length);
         }
 
         const formatter = x => `${Math.round(x.margin*100)}%\t[${formatUEC(x.cost)} + ${formatUEC(x.totalProfit)}${x.scu ? " "+x.scu+"scu" : ""}]\t\t[${x.name} @ ${x.profit}]\t\t${x.buyPrice} -> ${x.sellPrice}\t\t${x.sourceStock} -> ${x.destStock} \t\t ${x.destination} [${x.containers}]`;
