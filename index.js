@@ -23,8 +23,7 @@ const opts = {
     cost: {type: 'string', short: 'c'},
     profit: {type: 'string', short: 'p'},
     sort: {type: 'string'},
-    limit: {type: 'string', short: 'l'},
-    afford: {type: 'string'}
+    limit: {type: 'string', short: 'l'}
 }
 
 const {values: pre_vals} = parseArgs({

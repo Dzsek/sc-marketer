@@ -135,7 +135,6 @@ export default function (values, writeFunc, printFunc, data){
     --shop <string> //list shop prices
     --sort <mrg|prf|cst>  //set sort by margin, cost or profit, default margin
     -l, --limit <number>  //limit offers to number of entries
-    --afford <number> //reduce costs and scu to just the amount you can afford
     --save // saves --amount, --margin, --cost, --profit, --sort and --limit values as defaults
     -n, --nocfg //skip saved settings
     -h, --help    //this message
@@ -366,10 +365,10 @@ export default function (values, writeFunc, printFunc, data){
             offers = offers.filter(x=>srch(values.filter, x.destination) || srch(values.filter, x.dLocator));
         }
 
-        if(values.cost){
-            let cx = Number(values.cost.replaceAll('k', '000'))
-            offers = offers.filter(x=>x.cost <= cx);
-        }
+        // if(values.cost){
+        //     let cx = Number(values.cost.replaceAll('k', '000'))
+        //     offers = offers.filter(x=>x.cost <= cx);
+        // }
 
         if(values.profit){
             let px = Number(values.profit.replaceAll('k', '000'))
@@ -390,8 +389,8 @@ export default function (values, writeFunc, printFunc, data){
 
         const filteredTotal = offers.length;
 
-        if(values.afford){
-            const ax = Number(values.afford.replaceAll('k', '000'))
+        if(values.cost){
+            const ax = Number(values.cost.replaceAll('k', '000'))
             offers = offers.map(x=>{
                 if(x.cost > ax){
                     let newcost = x.cost;
